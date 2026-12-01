@@ -7,6 +7,10 @@ version: 2
 updates:
 - package-ecosystem: nuget
   directory: /
+  ignore:
+    # 11.x drops support for net6.0/net8.0, which the tool still targets
+    - dependency-name: "Microsoft.Extensions.*"
+      update-types: ["version-update:semver-major"]
   commit-message:
     include: scope
     prefix: chore
