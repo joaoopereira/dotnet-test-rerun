@@ -11,6 +11,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- vstest.console provides it at runtime, so it is not shipped with the tool -->
-    <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="17.14.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="18.12.0" PrivateAssets="all" />
   </ItemGroup>
 </Project>
