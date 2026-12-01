@@ -24,7 +24,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Spectre.Console" Version="0.50.0" />
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
-    <PackageReference Include="System.IO.Abstractions" Version="22.3.0" />
+    <PackageReference Include="System.IO.Abstractions" Version="23.1.0" />
     <PackageReference Include="TrxFileParser" Version="4.3.0" />
   </ItemGroup>
   <ItemGroup>
