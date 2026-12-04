@@ -8,9 +8,16 @@ namespace dotnet.test.rerun.Analyzers.Filters;
 public static class VsTestFilter
 {
     /// <summary>
-    /// Backslash-escapes the characters that have a meaning in the filter syntax.
+    /// Backslash-escapes the parentheses. VSTest's filter parser, used by xUnit, MSTest, Expecto and most
+    /// other adapters, accepts a backslash only before \ ( ) &amp; | = ! ~ and throws on any other escape.
     /// </summary>
     public static string Escape(string value)
+        => Regex.Replace(value, @"[()]", match => "\\" + match.Value);
+
+    /// <summary>
+    /// The NUnit adapter parses the filter itself and also needs ? { } escaped.
+    /// </summary>
+    public static string EscapeNUnit(string value)
         => Regex.Replace(value, @"[()?{}]", match => "\\" + match.Value);
 
     /// <summary>
@@ -29,10 +36,10 @@ public static class VsTestFilter
         => value?.Replace("%22", "\"");
 
     /// <summary>
-    /// Exact match on the method, without parameters. Spaces are escaped.
+    /// Exact match on the method, without parameters.
     /// </summary>
     public static string FullyQualifiedNameEquals(string fullyQualifiedName)
-        => $"FullyQualifiedName={MethodName(fullyQualifiedName).Replace(" ", "\\ ")}";
+        => $"FullyQualifiedName={MethodName(fullyQualifiedName)}";
 
     /// <summary>
     /// Matches every test of a class, used when a test run was aborted.

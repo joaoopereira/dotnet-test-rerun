@@ -188,6 +188,21 @@ public class DotNetTestRerunTests
     }
 
     [Fact]
+    public async Task DotnetTestRerun_FSharpXUnit_TestNameWithSpaces_Reruns()
+    {
+        // Arrange
+        Environment.ExitCode = 0;
+
+        // Act
+        var output = await RunDotNetTestRerunAndCollectOutputMessage("FSharpXUnitTestNameWithSpaces");
+
+        // Assert
+        output.Should().NotContain("unrecognized escape sequence");
+        output.Should().Contain("Failed:     1, Passed:     0", Exactly.Times(4));
+        Environment.ExitCode.Should().Be(1);
+    }
+
+    [Fact]
     public async Task DotnetTestRerun_FailingXUnit_FailsInAllRetriesWithDisplayName()
     {
         // Arrange

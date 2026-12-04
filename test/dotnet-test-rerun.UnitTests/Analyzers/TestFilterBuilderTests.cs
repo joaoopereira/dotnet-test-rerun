@@ -29,7 +29,13 @@ public class TestFilterBuilderTests
     [InlineData(NUnit, "Ns.Class.Method()", "Method()", @"FullyQualifiedName=Ns.Class.Method")]
     [InlineData(XUnit, "Ns.Class.Method", "Ns.Class.Method()", @"FullyQualifiedName=Ns.Class.Method")]
     // names with spaces
-    [InlineData(XUnit, "Ns.Class.My Method", "Ns.Class.My Method", @"FullyQualifiedName=Ns.Class.My\ Method")]
+    [InlineData(NUnit, "Ns.Class.My Method", "My Method", @"FullyQualifiedName=Ns.Class.My\ Method")]
+    [InlineData(XUnit, "Ns.Class.My Method", "Ns.Class.My Method", @"FullyQualifiedName=Ns.Class.My Method")]
+    [InlineData(MSTest, "Ns.Class.My Method", "My Method", @"FullyQualifiedName=Ns.Class.My Method")]
+    [InlineData("executor://yolodev/expecto", "always fails here", "always fails here", @"FullyQualifiedName=always fails here")]
+    // VSTest's parser rejects \? \{ \}, the NUnit adapter needs them
+    [InlineData(NUnit, "Ns.Class.Is{0}Ok?", "Is{0}Ok?", @"FullyQualifiedName=Ns.Class.Is\{0\}Ok\?")]
+    [InlineData(XUnit, "Ns.Class.Is{0}Ok?", "Ns.Class.Is{0}Ok?", @"FullyQualifiedName=Ns.Class.Is{0}Ok?")]
     // generic methods
     [InlineData(XUnit, "Ns.Class.Method<T>", "Ns.Class.Method<T>(value: 1)", @"FullyQualifiedName=Ns.Class.Method<T>&DisplayName~value: 1")]
     // nested classes
@@ -40,6 +46,6 @@ public class TestFilterBuilderTests
         => Builder.BuildFilter(new FailedTest(fullyQualifiedName, testName, adapter)).Should().Be(expected);
 
     [Fact]
-    public void ClassFilter_EscapesSpecialCharacters()
-        => VsTestFilter.ClassFilter("Ns.Class{T}").Should().Be(@"FullyQualifiedName~Ns.Class\{T\}");
+    public void ClassFilter_EscapesOnlyWhatVsTestAccepts()
+        => VsTestFilter.ClassFilter("Ns.Class(T){U}").Should().Be(@"FullyQualifiedName~Ns.Class\(T\){U}");
 }
