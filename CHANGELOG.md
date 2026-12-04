@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [versionize](https://github.com/versionize/versionize) for commit guidelines.
 
+<a name="5.2.1"></a>
+## [5.2.1](https://www.github.com/joaoopereira/dotnet-test-rerun/releases/tag/v5.2.1) (2026-12-04)
+
+### Bug Fixes
+
+* **deps:** keep Microsoft.Extensions.DependencyInjection on 10.x ([7615874](https://www.github.com/joaoopereira/dotnet-test-rerun/commit/7615874c3503a62fca316318f5139969959c705c))
+* **filters:** escape spaces and ?{} only for NUnit ([ee70530](https://www.github.com/joaoopereira/dotnet-test-rerun/commit/ee7053079fdfa077dadb46ece79579f90ec52673))
+
 <a name="5.2.0"></a>
 ## [5.2.0](https://www.github.com/joaoopereira/dotnet-test-rerun/releases/tag/v5.2.0) (2026-11-17)
 
