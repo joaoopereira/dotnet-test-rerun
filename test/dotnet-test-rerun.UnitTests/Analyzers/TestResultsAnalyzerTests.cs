@@ -59,7 +59,7 @@ public class TestResultsAnalyzerTests
     }
     
     [Fact]
-    public void GetFailedTestsFilter_XUnit_TestNameWithSpaces_EscapesSpaces()
+    public void GetFailedTestsFilter_XUnit_TestNameWithSpaces_KeepsSpaces()
     {
         //Arrange
         var trxFile = ResultsDirectory.EnumerateFiles("XUnitTrxFileWithSpaceInTestName.trx").OrderBy(f => f.Name).LastOrDefault();
@@ -69,7 +69,7 @@ public class TestResultsAnalyzerTests
 
         //Assert
         result.Filters.ElementAt(0).Key.Should().Be("net6.0");
-        result.Filters.ElementAt(0).Value.Filter.Should().Be("FullyQualifiedName=XUnitExample.My\\ Test\\ Class.My\\ Test\\ Method");
+        result.Filters.ElementAt(0).Value.Filter.Should().Be("FullyQualifiedName=XUnitExample.My Test Class.My Test Method");
     }
     
     [Fact]

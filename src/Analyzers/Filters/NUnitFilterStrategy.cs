@@ -10,9 +10,10 @@ public class NUnitFilterStrategy : ITestFilterStrategy
         => adapterTypeName.Contains("nunit", StringComparison.OrdinalIgnoreCase);
 
     public string BuildFilter(FailedTest test)
-        => VsTestFilter.Escape(HasParameters(test.FullyQualifiedName)
+        => VsTestFilter.EscapeNUnit(HasParameters(test.FullyQualifiedName)
             ? $"FullyQualifiedName~{VsTestFilter.EncodeQuotes(test.FullyQualifiedName)}"
-            : VsTestFilter.FullyQualifiedNameEquals(test.FullyQualifiedName));
+            // NUnit's filter parser splits words on unescaped spaces (#239); VSTest's parser rejects "\ " (#435).
+            : VsTestFilter.FullyQualifiedNameEquals(test.FullyQualifiedName).Replace(" ", "\\ "));
 
     private static bool HasParameters(string fullyQualifiedName)
     {
