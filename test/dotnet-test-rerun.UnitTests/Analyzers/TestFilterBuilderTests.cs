@@ -44,8 +44,4 @@ public class TestFilterBuilderTests
     [InlineData("executor://other", "Ns.Class.Method", "Ns.Class.Method(1)", @"FullyQualifiedName=Ns.Class.Method&DisplayName~1")]
     public void BuildFilter(string adapter, string fullyQualifiedName, string testName, string expected)
         => Builder.BuildFilter(new FailedTest(fullyQualifiedName, testName, adapter)).Should().Be(expected);
-
-    [Fact]
-    public void ClassFilter_EscapesOnlyWhatVsTestAccepts()
-        => VsTestFilter.ClassFilter("Ns.Class(T){U}").Should().Be(@"FullyQualifiedName~Ns.Class\(T\){U}");
 }

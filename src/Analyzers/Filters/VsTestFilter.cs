@@ -42,10 +42,10 @@ public static class VsTestFilter
         => $"FullyQualifiedName={MethodName(fullyQualifiedName)}";
 
     /// <summary>
-    /// Matches every test of a class, used when a test run was aborted.
+    /// Matches every test, used when a test run was aborted. "." works both as a contains (VSTest)
+    /// and as a regex (NUnit).
     /// </summary>
-    public static string ClassFilter(string className)
-        => $"FullyQualifiedName~{Escape(className)}";
+    public const string MatchAll = "FullyQualifiedName~.";
 
     public static string MethodName(string fullyQualifiedName)
         => fullyQualifiedName.Split('(')[0];
