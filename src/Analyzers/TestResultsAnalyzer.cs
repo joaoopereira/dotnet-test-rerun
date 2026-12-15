@@ -67,6 +67,16 @@ public class TestResultsAnalyzer : ITestResultsAnalyzer
             : fullMethodName;
     }
 
+    /// <summary>
+    /// VSTest writes ResultSummary outcome "Failed" for a crashed test host; the crash is only in a RunInfo.
+    /// shortcut: matches VSTest's English messages only, extend if a localised TRX shows up.
+    /// </summary>
+    private static bool WasAborted(TestRun trx)
+        => string.Equals(trx.ResultSummary?.Outcome, "Aborted", StringComparison.OrdinalIgnoreCase) ||
+           (trx.ResultSummary?.RunInfos?.Infos ?? new List<RunInfo>()).Any(info =>
+               info.Text?.Contains("Test host process crashed", StringComparison.OrdinalIgnoreCase) == true ||
+               info.Text?.Contains("test run was aborted", StringComparison.OrdinalIgnoreCase) == true);
+
     public IFileInfo[] GetTrxFiles(IDirectoryInfo resultsDirectory, DateTime startSearchTime)
         => resultsDirectory.Exists
             ? resultsDirectory.EnumerateFiles("*.trx").Where(file => file.CreationTime >= startSearchTime).ToArray()
@@ -91,33 +101,16 @@ public class TestResultsAnalyzer : ITestResultsAnalyzer
             .Where(t => t.Outcome.Equals(outcome, StringComparison.InvariantCultureIgnoreCase))
             .ToList() ?? new List<UnitTestResult>();
 
-        // Check if the test run was aborted (e.g., test host crash)
-        var wasAborted = trx.ResultSummary?.Outcome != null &&
-                        !trx.ResultSummary.Outcome.Equals("Completed", StringComparison.OrdinalIgnoreCase) &&
-                        !trx.ResultSummary.Outcome.Equals("Failed", StringComparison.OrdinalIgnoreCase);
+        if (WasAborted(trx))
+        {
+            // A crash drops the tests that had not finished yet, and they may not be in the TRX at all,
+            // so rerun the whole run (restricted to the user's --filter, if any).
+            Log.Warning($"Test run was aborted in file {trxFile.Name}. Will rerun all tests of this run.");
+            return (new TestFilter(framework, new List<string> { VsTestFilter.MatchAll }), totalTests);
+        }
 
         if (failedTests.Count == 0)
-        {
-            if (wasAborted)
-            {
-                Log.Warning($"Test run was aborted in file {trxFile.Name}. Will retry all tests from this assembly.");
-                // When test run is aborted with no failed tests, rerun all tests from all classes
-                var allClassNames = trx.TestDefinitions?.UnitTests
-                    .Select(t => t.TestMethod.ClassName)
-                    .Distinct()
-                    .ToList() ?? new List<string>();
-
-                var abortedFilters = allClassNames
-                    .Select(VsTestFilter.ClassFilter)
-                    .ToList();
-
-                return (new TestFilter(framework, abortedFilters), totalTests);
-            }
-            else
-            {
-                Log.Warning($"No tests found with the Outcome {outcome} in file {trxFile.Name}");
-            }
-        }
+            Log.Warning($"No tests found with the Outcome {outcome} in file {trxFile.Name}");
 
         var filters = failedTests
             .Select(t => FilterBuilder.BuildFilter(new FailedTest(

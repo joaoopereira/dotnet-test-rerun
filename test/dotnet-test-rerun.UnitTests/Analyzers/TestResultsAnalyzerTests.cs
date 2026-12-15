@@ -1,6 +1,7 @@
 ﻿using System.IO.Abstractions;
 using dotnet_test_rerun.Common.Utilities;
 using dotnet.test.rerun.Analyzers;
+using dotnet.test.rerun.Analyzers.Filters;
 using dotnet.test.rerun.Logging;
 using AwesomeAssertions;
 using NSubstitute;
@@ -213,7 +214,7 @@ public class TestResultsAnalyzerTests
 
         //Assert
         result.Should().NotBeNull();
-        result.Should().HaveCount(14);
+        result.Should().HaveCount(15);
     }
     
     [Fact]
@@ -308,20 +309,21 @@ public class TestResultsAnalyzerTests
         }
     }
     
-    [Fact]
-    public void GetFailedTestsFilter_XUnit_AbortedRun_ReturnsAllClassFilters()
+    [Theory]
+    [InlineData("XUnitTrxFileWithAbortedRun.trx")]
+    // Real VSTest output: ResultSummary outcome "Failed", the crash only in a RunInfo, and no test definitions (#294)
+    [InlineData("XUnitTrxFileWithTestHostCrash.trx")]
+    public void GetFailedTestsFilter_AbortedRun_RerunsAllTests(string fileName)
     {
         //Arrange
-        var trxFile = ResultsDirectory.EnumerateFiles("XUnitTrxFileWithAbortedRun.trx").OrderBy(f => f.Name).LastOrDefault();
+        var trxFile = ResultsDirectory.EnumerateFiles(fileName).Single();
 
         //Act
-        var result = TestResultsAnalyzer.GetFailedTestsFilter(new[] { trxFile!});
+        var result = TestResultsAnalyzer.GetFailedTestsFilter(new[] { trxFile });
 
         //Assert
-        result.Filters.Should().HaveCount(1);
-        result.Filters.ElementAt(0).Key.Should().Be("net6.0");
-        // Should filter to rerun all tests in XUnitExample.SimpleTest class
-        result.Filters.ElementAt(0).Value.Filter.Should().Be("FullyQualifiedName~XUnitExample.SimpleTest");
+        result.HasTestsToReRun.Should().BeTrue();
+        result.Filters.Should().ContainSingle().Which.Value.Filter.Should().Be(VsTestFilter.MatchAll);
     }
 
     [Fact]
@@ -390,7 +392,7 @@ public class TestResultsAnalyzerTests
     }
 
     [Fact]
-    public void GetFailedTestsFilter_AbortedRunWithoutTestDefinitions_ReturnsNothingToRerun()
+    public void GetFailedTestsFilter_AbortedRunWithoutTestDefinitions_RerunsAllTests()
     {
         //Arrange
         var logger = Substitute.For<ILogger>();
@@ -405,9 +407,9 @@ public class TestResultsAnalyzerTests
         var result = testResultsAnalyzer.GetFailedTestsFilter(new[] { trxFile });
 
         //Assert
-        // There are no classes to rerun, so the caller sees nothing to rerun and keeps the failed outcome
-        result.HasTestsToReRun.Should().BeFalse();
-        logger.Received(1).Warning($"Test run was aborted in file {trxFile.Name}. Will retry all tests from this assembly.");
+        // The crash may have hit before any test finished, so the whole run is rerun
+        result.HasTestsToReRun.Should().BeTrue();
+        logger.Received(1).Warning($"Test run was aborted in file {trxFile.Name}. Will rerun all tests of this run.");
     }
 
     [Fact]

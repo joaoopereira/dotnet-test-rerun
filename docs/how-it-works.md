@@ -59,7 +59,7 @@ When many tests fail, the filter is split into batches of at most 8,000 characte
 
 ### Test host crashes
 
-If the test run was aborted (for example, the test host crashed) and the TRX file lists no failed tests, the tool cannot know which test caused it. It reruns every test class of that run instead.
+If the test run was aborted (for example, the test host crashed), the tests that had not finished are missing from the TRX file, so the tool cannot tell which tests still need to run. It reruns the whole run instead (rerun filter `FullyQualifiedName~.`, combined with your `--filter` if you gave one), even if some tests also failed. The crash is read from the TRX file's run messages, which only works with English output. With several test projects, the projects that passed are rerun too.
 
 ## Results folder
 
