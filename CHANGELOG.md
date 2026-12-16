@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [versionize](https://github.com/versionize/versionize) for commit guidelines.
 
+<a name="5.2.2"></a>
+## [5.2.2](https://www.github.com/joaoopereira/dotnet-test-rerun/releases/tag/v5.2.2) (2026-12-16)
+
+### Bug Fixes
+
+* **analyzer:** rerun the whole run when the test host crashes ([00b2308](https://www.github.com/joaoopereira/dotnet-test-rerun/commit/00b2308a134d2c5ff448a07bb1e96b201f9115de))
+
 <a name="5.2.1"></a>
 ## [5.2.1](https://www.github.com/joaoopereira/dotnet-test-rerun/releases/tag/v5.2.1) (2026-12-04)
 
