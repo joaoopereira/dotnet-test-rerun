@@ -55,4 +55,14 @@ public class TestFilterBuilderTests
     [InlineData(null, "Method (1,2)", @"FullyQualifiedName=Ns.Class.Method")]
     public void BuildFilter_MSTestDataRow(string? definitionName, string testName, string expected)
         => Builder.BuildFilter(new FailedTest("Ns.Class.Method", testName, MSTest, definitionName)).Should().Be(expected);
+
+    [Theory]
+    // theory case enumerated at discovery: exact display name, so x: 1 does not also rerun x: 10
+    [InlineData("Ns.Class.Method(x: 1)", "Ns.Class.Method(x: 1)", @"FullyQualifiedName=Ns.Class.Method&DisplayName=Ns.Class.Method\(x: 1\)")]
+    [InlineData("Ns.Class.Method(v: \"x=y|z\")", "Ns.Class.Method(v: \"x=y|z\")",
+        @"FullyQualifiedName=Ns.Class.Method&DisplayName=Ns.Class.Method\(v: %22x\=y\|z%22\)")]
+    // data not enumerated at discovery: the cases share one test case, rerun the whole theory
+    [InlineData("Ns.Class.Method", "Ns.Class.Method(t: T1)", @"FullyQualifiedName=Ns.Class.Method")]
+    public void BuildFilter_XUnitTheoryCase(string definitionName, string testName, string expected)
+        => Builder.BuildFilter(new FailedTest("Ns.Class.Method", testName, XUnit, definitionName)).Should().Be(expected);
 }
