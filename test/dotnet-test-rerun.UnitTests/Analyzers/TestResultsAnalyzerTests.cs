@@ -184,7 +184,12 @@ public class TestResultsAnalyzerTests
 
         //Assert
         result.Filters.ElementAt(0).Key.Should().Be("net6.0");
-        result.Filters.ElementAt(0).Value.Filter.Should().Be("FullyQualifiedName=MSTestExample.UnitTest1.SimpleNumberCompare | FullyQualifiedName=MSTestExample.UnitTest1.SimpleStringCompare");
+        // the passing data row (2,2) is not rerun (#439)
+        result.Filters.ElementAt(0).Value.Filter.Should().Be(
+            @"FullyQualifiedName=MSTestExample.UnitTest1.SimpleNumberCompare&Name=SimpleNumberCompare \(1,2\) | " +
+            "FullyQualifiedName=MSTestExample.UnitTest1.SimpleStringCompare | " +
+            @"FullyQualifiedName=MSTestExample.UnitTest1.SimpleNumberCompare&Name=SimpleNumberCompare \(3,2\) | " +
+            @"FullyQualifiedName=MSTestExample.UnitTest1.SimpleNumberCompare&Name=SimpleNumberCompare \(4,2\)");
     }
     
     [Fact]

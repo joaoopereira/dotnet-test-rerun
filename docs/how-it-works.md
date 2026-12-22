@@ -43,7 +43,7 @@ The failed tests are turned into a [`dotnet test --filter`](https://learn.micros
 |---|---|
 | xUnit | `FullyQualifiedName=Namespace.Class.Method`, plus `&DisplayName~(args)` for a failed Theory case |
 | NUnit | `FullyQualifiedName=Namespace.Class.Method`, or `FullyQualifiedName~Namespace.Class.Method(args)` for a parameterised test |
-| MSTest | `FullyQualifiedName=Namespace.Class.Method` |
+| MSTest | `FullyQualifiedName=Namespace.Class.Method`, plus `&Name=Method (args)` for a failed data row. When MSTest expands data rows only at execution (`TestDataSourceDiscoveryOption.DuringExecution`), the rows share one test case and every row of the method is rerun |
 
 Characters that have a meaning in filters (`( ) ? { }`, spaces) are escaped, and quotes are written as `%22`, so tests with string arguments can be rerun.
 

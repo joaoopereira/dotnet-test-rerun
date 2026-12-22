@@ -44,4 +44,15 @@ public class TestFilterBuilderTests
     [InlineData("executor://other", "Ns.Class.Method", "Ns.Class.Method(1)", @"FullyQualifiedName=Ns.Class.Method&DisplayName~1")]
     public void BuildFilter(string adapter, string fullyQualifiedName, string testName, string expected)
         => Builder.BuildFilter(new FailedTest(fullyQualifiedName, testName, adapter)).Should().Be(expected);
+
+    [Theory]
+    // data row expanded at discovery: its own test case, selected by display name (#439)
+    [InlineData("Method (\"CHECKLOT ABIT\")", "Method (\"CHECKLOT ABIT\")",
+        @"FullyQualifiedName=Ns.Class.Method&Name=Method \(%22CHECKLOT ABIT%22\)")]
+    [InlineData("Method (\"a=b|c\")", "Method (\"a=b|c\")", @"FullyQualifiedName=Ns.Class.Method&Name=Method \(%22a\=b\|c%22\)")]
+    // data rows expanded at execution share one test case: rerun the whole method
+    [InlineData("Method", "Method (\"CHECKLOT ABIT\")", @"FullyQualifiedName=Ns.Class.Method")]
+    [InlineData(null, "Method (1,2)", @"FullyQualifiedName=Ns.Class.Method")]
+    public void BuildFilter_MSTestDataRow(string? definitionName, string testName, string expected)
+        => Builder.BuildFilter(new FailedTest("Ns.Class.Method", testName, MSTest, definitionName)).Should().Be(expected);
 }

@@ -45,7 +45,7 @@ The Husky pre-commit hook runs the unit tests on every `git commit` (~30s). The 
 
 - `dotnet test --filter` goes through MSBuild (`VSTestTestCaseFilter`). A literal `"` in the value breaks parsing, even doubled. Encode it as `%22`; MSBuild decodes it before VSTest.
 - VSTest's filter parser (xUnit, MSTest, Expecto, ...) accepts a backslash only before `\ ( ) & | = ! ~` and throws on any other escape, so `VsTestFilter.Escape` escapes only `( )`. NUnit parses the filter itself: `EscapeNUnit` also escapes `? { }`, and spaces in an NUnit FullyQualifiedName are escaped as `\ ` (#239, #435).
-- NUnit parameterised tests use `FullyQualifiedName~Name(args)`. xUnit uses `FullyQualifiedName=Name&DisplayName~args`. MSTest uses only `FullyQualifiedName=`.
+- NUnit parameterised tests use `FullyQualifiedName~Name(args)`. xUnit uses `FullyQualifiedName=Name&DisplayName~args`. MSTest uses `FullyQualifiedName=Name&Name=Name (args)` (`Name` is the display name, matched exactly) when the TRX definition is named like the result, else only `FullyQualifiedName=` (rows expanded at execution share one test case) (#439).
 - xUnit's TRX `TestMethod.Name` omits Theory parameters. NUnit and MSTest include them.
 - When a user-supplied `--filter` exists, failed tests are combined as `(original)&(failed)` via `FilterComposer.Combine`.
 
