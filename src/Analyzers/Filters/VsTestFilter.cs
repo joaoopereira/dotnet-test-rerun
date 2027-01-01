@@ -15,6 +15,13 @@ public static class VsTestFilter
         => Regex.Replace(value, @"[()]", match => "\\" + match.Value);
 
     /// <summary>
+    /// Backslash-escapes every character VSTest's filter parser treats as syntax, for a value that is
+    /// free text (such as data row arguments).
+    /// </summary>
+    public static string EscapeValue(string value)
+        => Regex.Replace(value, @"[\\()&|=!~]", match => "\\" + match.Value);
+
+    /// <summary>
     /// The NUnit adapter parses the filter itself and also needs ? { } escaped.
     /// </summary>
     public static string EscapeNUnit(string value)

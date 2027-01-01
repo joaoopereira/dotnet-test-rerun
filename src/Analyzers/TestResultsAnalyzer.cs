@@ -94,6 +94,9 @@ public class TestResultsAnalyzer : ITestResultsAnalyzer
         var adapterTypeByTestId = trx.TestDefinitions?.UnitTests
             .ToDictionary(x => x.Id, x => x.TestMethod.AdapterTypeName) ?? new();
 
+        var definitionNameByTestId = trx.TestDefinitions?.UnitTests
+            .ToDictionary(x => x.Id, x => x.Name) ?? new();
+
         string? framework = trx.TestDefinitions?.UnitTests.Select(test => test.Storage.FetchDotNetVersion())
             .FirstOrDefault(val => string.IsNullOrWhiteSpace(val) is false);
 
@@ -116,7 +119,8 @@ public class TestResultsAnalyzer : ITestResultsAnalyzer
             .Select(t => FilterBuilder.BuildFilter(new FailedTest(
                 fullMethodNameByTestId.TryGetValue(t.TestId, out var fullMethodName) ? fullMethodName : t.TestName,
                 t.TestName,
-                adapterTypeByTestId.TryGetValue(t.TestId, out var adapter) ? adapter : string.Empty)))
+                adapterTypeByTestId.TryGetValue(t.TestId, out var adapter) ? adapter : string.Empty,
+                definitionNameByTestId.GetValueOrDefault(t.TestId))))
             .Distinct()
             .ToList();
 
